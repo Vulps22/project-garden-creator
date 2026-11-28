@@ -1,0 +1,47 @@
+# Ignore everything by default
+/*
+
+# Track only specific project folders
+!/Assets/
+Assets/*
+!Assets/#User/
+Assets/#User/*
+
+# The shared island pieces (project-garden docs/persistence.md → Islands): our prefabs, and the Blinktool meshes and
+# materials they are built from
+!Assets/#User/IslandPieces/
+!Assets/#User/IslandPieces/**
+!Assets/#User/IslandPieces.meta
+!Assets/Blinktool/
+!Assets/Blinktool/**
+!Assets/Blinktool.meta
+!Assets/MedievalMarketDemo/
+!Assets/MedievalMarketDemo/**
+!Assets/MedievalMarketDemo.meta
+
+# Our scripts live inside Community Modules; the rest of CM is template-supplied
+!Assets/#User/Community Modules/
+Assets/#User/Community Modules/*
+!Assets/#User/Community Modules/Scripts/
+Assets/#User/Community Modules/Scripts/*
+!Assets/#User/Community Modules/Scripts/GardenCreator/
+!Assets/#User/Community Modules/Scripts/GardenCreator/**
+!Assets/#User/Community Modules/Scripts/GardenCreator.meta
+!Assets/#User/Community Modules/Scripts/*.asmdef
+!Assets/#User/Community Modules/Scripts/*.asmdef.meta
+
+# The world's own scene and assets
+!Assets/#User/GardenCreator/
+!Assets/#User/GardenCreator/**
+!Assets/#User/GardenCreator.meta
+
+# Project setup
+!/Packages/
+/Packages/com.somnilux.sdk/
+!/ProjectSettings/
+!/.gitignore
+!/README.md
+!/AGENTS.md
+!/CLAUDE.md
+!/docs/
+!/docs/**
