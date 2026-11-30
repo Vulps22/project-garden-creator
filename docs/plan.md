@@ -75,6 +75,15 @@ bad one from Grow a Garden.
   shows red, on the table and full size (`BenchPiece.CrossesBox`, `OutsideTint`), and Publish refuses the island
   until none does; Save still works. Rock meshes are imported readable so every vertex is checked; a mesh that is not
   readable is checked by its bounds' corners.
+- **Enough rock to publish** (Vulps, 2026-11-26; built, compiles clean, Editor-checked, untested in-world; `RockVolume`): Publish needs rock filling at least 15% of
+  the category's box (`IslandBoxes.Size`): outcrop 11,025 m³ of 73,500, island 121,500 of 810,000, landmark 1,687,500 of
+  11,250,000; sockets do not count. Measured as the union of the pieces, so stacking counts once: each piece as its
+  convex hull (a convex `MeshCollider`) on a 1 m voxel grid in the island's space, a voxel centre counting as rock when
+  `Physics.ClosestPoint` returns the point itself; caves need no special case (filling them added 7% on the biggest
+  island). On Publish only, never live, spread over frames (20,000 checks a frame) with "Checking the rock…" meanwhile; refused with "Not published: 29,000 of
+  121,500 m³ rock (15% of the box)"; Save always works. The live islands (union m³, share of the box): #1 island 29,045
+  (3.6%), #2 landmark 187,508 (1.7%), #8 island 2,128 (0.3%), #10 landmark 425,719 (3.8%), #11 as island 683,745 (84%);
+  #8 and #10 are drafts again for Vulps to refine with Load; #1, #2 and #11 stay published.
 - **From the shelf without a hand** (desktop click): a rock or
   socket appears in the middle of the box, selected (`ShelfItem.Place`, `Bench.PlacePiece`).
 - **Clear Table asks first:** Publish and View My Islands turn into "Yes, clear the table" and Cancel, with "Clear the

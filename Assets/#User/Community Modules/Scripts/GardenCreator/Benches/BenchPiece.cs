@@ -80,6 +80,9 @@ namespace Vulps.GardenCreator.Benches
         /// <summary>Whether any part of its mesh or collider is outside the island's box while some part is inside: it shows red and Publish refuses the island.</summary>
         public bool CrossesBox { get; private set; }
 
+        /// <summary>Its full-size copy in the sky, for measuring the island's rock.</summary>
+        public Transform FullSizeCopy => _fullSize;
+
         /// <summary>Whether this player is holding it or editing it with keys or handles.</summary>
         public bool IsBeingEdited => _editing || _grab.isSelected;
 

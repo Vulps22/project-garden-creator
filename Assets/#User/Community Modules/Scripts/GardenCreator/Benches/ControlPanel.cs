@@ -134,6 +134,23 @@ namespace Vulps.GardenCreator.Benches
                 return;
             }
             _busy = true;
+            _status.text = "Checking the rock…";
+            StartCoroutine(RockVolume.Measure(_bench, volume =>
+            {
+                long required = RockVolume.Required(category);
+                if (volume < required)
+                {
+                    _busy = false;
+                    _status.text = $"Not published: {volume:N0} of {required:N0} m³ rock ({RockVolume.RequiredShare:P0} of the box)";
+                    Logger.Info($"Publish() '{_bench.name}' — refused: {volume} of {required} m3 rock (held #{held}), {category}");
+                    return;
+                }
+                SendPublish(held, category, definition, volume);
+            }));
+        }
+
+        private void SendPublish(ulong held, IslandCategory category, string definition, long volume)
+        {
             _status.text = "Publishing…";
             IslandDatabase.PublishDraft(held, IslandDefinition.CategoryName(category), definition, (published, why) =>
             {
@@ -141,7 +158,7 @@ namespace Vulps.GardenCreator.Benches
                 ulong id = published ? IslandDatabase.FindSaved(definition) : 0;
                 if (id != 0) _bench.Hold(id);
                 _status.text = published ? $"Published #{id}: in the next new Grow a Garden instance" : $"Not published: {why}";
-                Logger.Info($"Publish() '{_bench.name}' — {(published ? $"published #{id}" : "refused: " + why)} (held #{held}), {category}, {definition.Length} chars");
+                Logger.Info($"Publish() '{_bench.name}' — {(published ? $"published #{id}" : "refused: " + why)} (held #{held}), {category}, {definition.Length} chars, {volume} m3 rock");
             });
         }
 

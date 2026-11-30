@@ -17,6 +17,7 @@ an item is removed once it is done.
 - [ ] Test Publish, View My Islands and a ban in-world. [plan](plan.md#publishing)
 - [ ] A piece for every Blinktool rock, in both projects. [pieces](pieces.md)
 
+
 ## Later (Vulps, 2026-11-26)
 
 - [ ] Players on an island shown on its table model, and table players shown as giants around the island to its

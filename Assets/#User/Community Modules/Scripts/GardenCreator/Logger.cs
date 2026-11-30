@@ -8,7 +8,7 @@ namespace Vulps.GardenCreator
     public static class Logger
     {
         /// <summary>Raised by one after every upload by BuildNumberBump (Editor), so the log says which build is running.</summary>
-        public const int BUILD = 10;
+        public const int BUILD = 12;
 
         private static string _name = "GardenCreator";
         private static bool _sessionAnnounced;
