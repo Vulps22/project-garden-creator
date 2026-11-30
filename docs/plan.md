@@ -37,7 +37,7 @@ bad one from Grow a Garden.
 - **Page arrows** (`<` and `>` under the category buttons) appear only when a category has more than 16 items; the page
   is bench state like the category.
 - **Sockets** are the barrel from Islands, placed by hand like a rock but never scaled. Each shows its number above it
-  (its place in the order, which is the buy point's id) and an arrow out of its front (−Z), on the table model and on the
+  (its place in the order, which is the buy point's id) and an arrow out of its front (+Z), on the table model and on the
   full-size island (`SocketMarker`, `Prefabs/SocketMarker.prefab`). The order is the order sockets were placed;
   removing one closes the gap and the rest renumber.
 - **Walk-through bench** (2026-11-26): the table, seats, braces, shelf frame and panel posts and boards have no
@@ -211,8 +211,9 @@ Grow a Garden's `docs/persistence.md` → *Islands* and *Moderation*; if this su
   ```
   - `pieces`: every piece by id ([pieces.md](pieces.md)), with position, rotation and scale (non-uniform allowed).
   - `sockets`: where a buy point may stand, in order. **A buy point's id is its socket's place in this list.** The seed
-    opens anywhere from none to all of them. A socket's front (where the seed sits) is its −Z side; a buy point is
-    about 0.9 × 0.72 × 0.8 m.
+    opens anywhere from none to all of them. A socket's front, the side its buy point's sign faces, is its +Z; the barrel
+    extends to its −Z, where the seed sits (2026-11-29: was written as −Z, which turned every buy point round). A buy
+    point is about 0.9 × 0.72 × 0.8 m.
 - **The category** is `outcrop`, `island` or `landmark`, and the island must fit its category's box: the seed reserves
   that box whatever the island holds, so a bigger island overlaps its neighbours.
 

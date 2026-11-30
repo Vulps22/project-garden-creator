@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Vulps.GardenCreator.Benches
 {
-    /// <summary>What marks a buy point socket: its number above it and an arrow out of its front (−Z), where the seed sits.</summary>
+    /// <summary>What marks a buy point socket: its number above it and an arrow out of its front (+Z), the side Grow a Garden's buy point sign faces.</summary>
     public class SocketMarker : MonoBehaviour
     {
         [SerializeField] private TMP_Text[] _numbers;
