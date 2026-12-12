@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Text;
 using SomniumSpace.Bridge.Player;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -25,41 +27,106 @@ namespace Vulps.GardenCreator.Benches
         private static readonly Dictionary<Animator, (AnimatorCullingMode Mode, int Users)> Animators = new Dictionary<Animator, (AnimatorCullingMode, int)>();
         private static readonly List<GameObject> Roots = new List<GameObject>();
         private static readonly List<Material> Stale = new List<Material>();
+        private static readonly List<Collider> Colliders = new List<Collider>();
 
         private readonly List<GameObject> _objects = new List<GameObject>();
         private readonly List<Renderer> _renderers = new List<Renderer>();
         private readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
         private Animator _animator;
+        private Transform _hips;
+        private Matrix4x4 _placement;
+        private string _name;
+        private int _skippedNoMesh;
+        private int _skippedBelow;
+        private int _materialsMade;
 
         private AvatarCopy() { }
 
         /// <summary>Copies a player's avatar as it is now, placed by a world-to-world matrix; with fade, the legs fade out below the hips. Null while the avatar is not in the scene.</summary>
         public static AvatarCopy Make(ISomniumPlayer player, Material template, Matrix4x4 placement, bool fade, float fadeTop, float fadeBottom)
         {
-            GameObject avatar = FindAvatar(player.Properties.NickName);
+            string nick = player.Properties.NickName;
+            GameObject avatar = FindAvatar(player);
             if (avatar == null) return null;
-            DropStaleMaterials();
-            AvatarCopy copy = new AvatarCopy();
-            Animator animator = avatar.GetComponentInChildren<Animator>(true);
-            bool human = animator != null && animator.isHuman;
-            Transform hips = human ? animator.GetBoneTransform(HumanBodyBones.Hips) : null;
-            Transform spine = human ? animator.GetBoneTransform(HumanBodyBones.Spine) : null;
-            Vector3 hipUp = hips != null && spine != null ? hips.InverseTransformDirection(spine.position - hips.position).normalized : Vector3.zero;
-            bool fades = fade && hipUp != Vector3.zero;
-            foreach (Renderer source in Sources(avatar))
+            string stage = "start";
+            try
             {
-                if (source is SkinnedMeshRenderer skinned) copy.CopySkinned(skinned, hips, template, fades, hipUp, fadeTop, fadeBottom);
-                else if (source is MeshRenderer rigid && !(fades && Below(rigid, hips, hipUp, fadeBottom))) copy.CopyRigid(rigid, template);
+                stage = "drop stale materials";
+                DropStaleMaterials();
+                AvatarCopy copy = new AvatarCopy { _name = avatar.name };
+                stage = "animator";
+                Animator animator = avatar.GetComponentInChildren<Animator>(true);
+                bool human = animator != null && animator.isHuman;
+                Transform hips = human ? animator.GetBoneTransform(HumanBodyBones.Hips) : null;
+                Transform spine = human ? animator.GetBoneTransform(HumanBodyBones.Spine) : null;
+                Vector3 hipUp = hips != null && spine != null ? hips.InverseTransformDirection(spine.position - hips.position).normalized : Vector3.zero;
+                bool fades = fade && hipUp != Vector3.zero;
+                copy._hips = hips;
+                stage = "sources";
+                List<Renderer> sources = Sources(avatar, out int disabled, out int lowerLod);
+                int skinnedSources = 0;
+                int rigidSources = 0;
+                foreach (Renderer source in sources)
+                {
+                    if (source is SkinnedMeshRenderer skinned)
+                    {
+                        skinnedSources++;
+                        stage = $"copy skinned '{skinned.name}'";
+                        copy.CopySkinned(skinned, hips, template, fades, hipUp, fadeTop, fadeBottom);
+                    }
+                    else if (source is MeshRenderer rigid)
+                    {
+                        rigidSources++;
+                        if (fades && Below(rigid, hips, hipUp, fadeBottom)) copy._skippedBelow++;
+                        else
+                        {
+                            stage = $"copy rigid '{rigid.name}'";
+                            copy.CopyRigid(rigid, template);
+                        }
+                    }
+                }
+                stage = "hold animator";
+                copy.Hold(animator);
+                stage = "place";
+                copy.Place(placement);
+                Shader shader = template == null ? null : template.shader;
+                Logger.Info($"Make() '{avatar.name}' for '{nick}' local {player.Properties.IsLocal} — {copy._renderers.Count} renderers from {skinnedSources} skinned + {rigidSources} rigid sources (skipped: {disabled} disabled, {lowerLod} lower LOD, {copy._skippedNoMesh} no mesh, {copy._skippedBelow} below hips), {copy._materialsMade} new materials ({Materials.Count} cached), animator '{(animator == null ? "none" : animator.name)}' human {human} culling {(animator == null ? "-" : animator.cullingMode.ToString())}, hips '{(hips == null ? "none" : hips.name)}' at {(hips == null ? "-" : hips.position.ToString("F2"))} lands at {(hips == null ? "-" : placement.MultiplyPoint3x4(hips.position).ToString("F2"))}, hipUp {hipUp:F2}, fade {fades}, placement scale {placement.lossyScale:F3}, template '{(template == null ? "none" : template.name)}' shader '{(shader == null ? "none" : shader.name)}' supported {(shader != null && shader.isSupported)}");
+                return copy;
             }
-            copy.Hold(animator);
-            copy.Place(placement);
-            Logger.Info($"Make() '{avatar.name}' — {copy._renderers.Count} renderers, fade {fades}");
-            return copy;
+            catch (Exception e)
+            {
+                Logger.Error($"Make() '{avatar.name}' for '{nick}' — threw at '{stage}': {e}");
+                throw;
+            }
+        }
+
+        /// <summary>One line on how the copy draws now: per renderer, whether it is on, seen by a camera, where its bounds are and its material's shader.</summary>
+        public string Describe()
+        {
+            StringBuilder line = new StringBuilder();
+            int visible = 0;
+            foreach (Renderer renderer in _renderers)
+            {
+                if (renderer == null)
+                {
+                    line.Append(" | destroyed");
+                    continue;
+                }
+                if (renderer.isVisible) visible++;
+                Material material = renderer.sharedMaterial;
+                Shader shader = material == null ? null : material.shader;
+                line.Append($" | '{renderer.name}' {renderer.GetType().Name} enabled {renderer.enabled} active {renderer.gameObject.activeInHierarchy} visible {renderer.isVisible} layer {renderer.gameObject.layer} bounds {renderer.bounds.center:F1} size {renderer.bounds.size:F1} shader '{(shader == null ? "none" : shader.name)}' supported {(shader != null && shader.isSupported)}");
+                if (renderer is SkinnedMeshRenderer skinned) line.Append($" mesh '{(skinned.sharedMesh == null ? "none" : skinned.sharedMesh.name)}' bones {skinned.bones.Length} root '{(skinned.rootBone == null ? "none" : skinned.rootBone.name)}'");
+            }
+            string hips = _hips == null ? "gone" : _hips.position.ToString("F2");
+            string lands = _hips == null ? "-" : _placement.MultiplyPoint3x4(_hips.position).ToString("F2");
+            return $"'{_name}' {visible} of {_renderers.Count} renderers visible, hips {hips} lands at {lands}{line}";
         }
 
         /// <summary>Moves the copy by a new world-to-world matrix, as when the island moves.</summary>
         public void Place(Matrix4x4 placement)
         {
+            _placement = placement;
             foreach (Renderer renderer in _renderers)
             {
                 if (renderer == null) continue;
@@ -71,15 +138,40 @@ namespace Vulps.GardenCreator.Benches
 
         public void Destroy()
         {
-            foreach (GameObject made in _objects) if (made != null) Object.Destroy(made);
+            foreach (GameObject made in _objects) if (made != null) UnityEngine.Object.Destroy(made);
             _objects.Clear();
             _renderers.Clear();
             Release();
         }
 
+        /// <summary>The player's body root as Somnium reports it: its path, scene, and the Animators and colliders under its root.</summary>
+        public static string Rig(ISomniumPlayer player)
+        {
+            Transform body = player.References?.Body?.Root;
+            if (body == null) return "no Body.Root";
+            Transform root = body.root;
+            StringBuilder rig = new StringBuilder($"Body.Root '{Path(body)}' at {body.position:F2} scene '{body.gameObject.scene.name}', animators under its root:");
+            Animator[] animators = root.GetComponentsInChildren<Animator>(true);
+            if (animators.Length == 0) rig.Append(" none");
+            for (int i = 0; i < animators.Length && i < 8; i++) rig.Append($" '{Path(animators[i].transform)}' (human {animators[i].isHuman})");
+            root.GetComponentsInChildren(true, Colliders);
+            rig.Append($"; {Colliders.Count} colliders under its root:");
+            for (int i = 0; i < Colliders.Count && i < 12; i++)
+            {
+                Collider collider = Colliders[i];
+                int layer = collider.gameObject.layer;
+                rig.Append($" '{collider.name}' layer {layer} ({LayerMask.LayerToName(layer)}) {collider.GetType().Name} trigger {collider.isTrigger} enabled {collider.enabled} playerTrigger {collider.GetComponent<ISomniumPlayerTrigger>() != null} rigidbody {(collider.attachedRigidbody == null ? "none" : collider.attachedRigidbody.name)}");
+            }
+            return rig.ToString();
+        }
+
         private void CopySkinned(SkinnedMeshRenderer source, Transform hips, Material template, bool fades, Vector3 hipUp, float fadeTop, float fadeBottom)
         {
-            if (source.sharedMesh == null) return;
+            if (source.sharedMesh == null)
+            {
+                _skippedNoMesh++;
+                return;
+            }
             Transform anchor = hips != null ? hips : source.rootBone != null ? source.rootBone : source.transform;
             SkinnedMeshRenderer copy = Create<SkinnedMeshRenderer>(source, anchor);
             copy.sharedMesh = source.sharedMesh;
@@ -100,7 +192,11 @@ namespace Vulps.GardenCreator.Benches
         private void CopyRigid(MeshRenderer source, Material template)
         {
             MeshFilter filter = source.GetComponent<MeshFilter>();
-            if (filter == null || filter.sharedMesh == null) return;
+            if (filter == null || filter.sharedMesh == null)
+            {
+                _skippedNoMesh++;
+                return;
+            }
             MeshRenderer copy = Create<MeshRenderer>(source, source.transform);
             copy.gameObject.AddComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
             copy.localBounds = Everywhere;
@@ -118,7 +214,9 @@ namespace Vulps.GardenCreator.Benches
         private void Finish(Renderer source, Renderer copy, Material template)
         {
             Material[] materials = source.sharedMaterials;
+            int cached = Materials.Count;
             for (int i = 0; i < materials.Length; i++) materials[i] = Convert(materials[i], template);
+            _materialsMade += Materials.Count - cached;
             copy.sharedMaterials = materials;
             copy.shadowCastingMode = ShadowCastingMode.Off;
             copy.receiveShadows = false;
@@ -149,8 +247,10 @@ namespace Vulps.GardenCreator.Benches
         private static bool Below(Renderer rigid, Transform hips, Vector3 hipUp, float fadeBottom) =>
             Vector3.Dot(rigid.bounds.center - hips.position, hips.TransformDirection(hipUp)) < fadeBottom;
 
-        private static List<Renderer> Sources(GameObject avatar)
+        private static List<Renderer> Sources(GameObject avatar, out int disabled, out int lowerLod)
         {
+            disabled = 0;
+            lowerLod = 0;
             HashSet<Renderer> lower = new HashSet<Renderer>();
             foreach (LODGroup group in avatar.GetComponentsInChildren<LODGroup>(true))
             {
@@ -160,7 +260,17 @@ namespace Vulps.GardenCreator.Benches
             List<Renderer> sources = new List<Renderer>();
             foreach (Renderer renderer in avatar.GetComponentsInChildren<Renderer>())
             {
-                if (!renderer.enabled || lower.Contains(renderer) || renderer.name.EndsWith(CopySuffix)) continue;
+                if (renderer.name.EndsWith(CopySuffix)) continue;
+                if (!renderer.enabled)
+                {
+                    disabled++;
+                    continue;
+                }
+                if (lower.Contains(renderer))
+                {
+                    lowerLod++;
+                    continue;
+                }
                 if (renderer is SkinnedMeshRenderer || renderer is MeshRenderer) sources.Add(renderer);
             }
             return sources;
@@ -192,22 +302,69 @@ namespace Vulps.GardenCreator.Benches
             foreach (Material source in Materials.Keys) if (source == null) Stale.Add(source);
             foreach (Material source in Stale)
             {
-                Object.Destroy(Materials[source]);
+                UnityEngine.Object.Destroy(Materials[source]);
                 Materials.Remove(source);
             }
         }
 
-        private static GameObject FindAvatar(string nickName)
+        private static GameObject FindAvatar(ISomniumPlayer player)
         {
-            string start = AvatarPrefix + nickName + "] [";
+            string start = AvatarPrefix + player.Properties.NickName + "] [";
             for (int i = 0; i < SceneManager.sceneCount; i++)
             {
                 Scene scene = SceneManager.GetSceneAt(i);
                 if (!scene.isLoaded) continue;
                 scene.GetRootGameObjects(Roots);
-                foreach (GameObject root in Roots) if (root != null && root.name.StartsWith(start, System.StringComparison.Ordinal)) return root;
+                foreach (GameObject root in Roots)
+                {
+                    if (root == null || !root.name.StartsWith(start, StringComparison.Ordinal)) continue;
+                    Logger.Info($"FindAvatar() '{player.Properties.NickName}' — scene root '{root.name}' in scene '{scene.name}'");
+                    return root;
+                }
             }
+            Logger.Warn($"FindAvatar() '{player.Properties.NickName}' id {player.Properties.Id} local {player.Properties.IsLocal} — no scene root starts with '{start}'; {Search(player)}");
             return null;
+        }
+
+        /// <summary>Where the avatars are: loaded scenes' roots named like an avatar, Animators whose root is named like one or after the player (DontDestroyOnLoad included), and the player's rig.</summary>
+        private static string Search(ISomniumPlayer player)
+        {
+            string nick = player.Properties.NickName ?? "";
+            StringBuilder found = new StringBuilder($"{SceneManager.sceneCount} scenes, avatar-like roots:");
+            int roots = 0;
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                Scene scene = SceneManager.GetSceneAt(i);
+                if (!scene.isLoaded) continue;
+                scene.GetRootGameObjects(Roots);
+                foreach (GameObject root in Roots)
+                {
+                    if (root == null || !root.name.StartsWith("Avatar", StringComparison.OrdinalIgnoreCase)) continue;
+                    found.Append($" '{root.name}' ({scene.name})");
+                    roots++;
+                }
+            }
+            if (roots == 0) found.Append(" none");
+            found.Append("; animators:");
+            int animators = 0;
+            foreach (Animator animator in UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                string root = animator.transform.root.name;
+                bool named = root.StartsWith("Avatar", StringComparison.OrdinalIgnoreCase) || (nick.Length > 0 && root.Contains(nick));
+                if (!named || animators >= 12) continue;
+                found.Append($" '{Path(animator.transform)}' ({animator.gameObject.scene.name}, human {animator.isHuman}, active {animator.gameObject.activeInHierarchy})");
+                animators++;
+            }
+            if (animators == 0) found.Append(" none");
+            found.Append($"; rig {Rig(player)}");
+            return found.ToString();
+        }
+
+        private static string Path(Transform t)
+        {
+            string path = t.name;
+            for (Transform up = t.parent; up != null; up = up.parent) path = up.name + "/" + path;
+            return path;
         }
     }
 }
