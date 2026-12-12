@@ -6,8 +6,8 @@ namespace Vulps.GardenCreator.Benches
     /// <summary>The table's top: the scale model of the bench's island, its box drawn as a frame, and the pieces built in it.</summary>
     public class BuildZone : MonoBehaviour
     {
-        /// <summary>The model's longest side in metres, whatever the category.</summary>
-        public const float ModelSize = 1.5f;
+        /// <summary>The table's scale for every category: 1 m of model is 200 m of island, so a landmark stands 1.25 m wide and an outcrop 0.175 m.</summary>
+        public const float TableScale = 1f / 200f;
 
         [SerializeField] private Transform _model;
         [SerializeField] private Transform[] _edges = new Transform[12];
@@ -22,13 +22,12 @@ namespace Vulps.GardenCreator.Benches
         /// <summary>How much smaller than the island the model is.</summary>
         public float ModelScale => _model.lossyScale.x;
 
-        /// <summary>Draws the category's box on the table and scales the model to it.</summary>
+        /// <summary>Draws the category's box on the table at TableScale.</summary>
         public void Show(IslandCategory category)
         {
             _boxSize = IslandBoxes.Size(category);
-            float scale = ModelSize / Mathf.Max(_boxSize.x, Mathf.Max(_boxSize.y, _boxSize.z));
-            Vector3 box = _boxSize * scale;
-            _model.localScale = Vector3.one * scale;
+            Vector3 box = _boxSize * TableScale;
+            _model.localScale = Vector3.one * TableScale;
             _model.localPosition = Vector3.up * (box.y * 0.5f);
             LayOutEdges(box);
             foreach (Transform edge in _edges) edge.gameObject.SetActive(true);
