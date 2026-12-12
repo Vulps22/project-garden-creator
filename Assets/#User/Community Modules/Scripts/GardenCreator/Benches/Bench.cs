@@ -40,6 +40,9 @@ namespace Vulps.GardenCreator.Benches
 
         public BuildZone Zone => _zone;
 
+        /// <summary>The island's category was set or cleared, and the model and full-size island moved with it.</summary>
+        public event System.Action CategoryChanged;
+
         public FullSizeIsland FullSize => _fullSize;
 
         public GameObject GrabLine => _grabLine;
@@ -314,6 +317,7 @@ namespace Vulps.GardenCreator.Benches
             _zone.Show(category);
             _fullSize.Place(_ring.SpotCentre(transform, category), Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
             foreach (BenchPiece piece in _pieces) piece.Follow();
+            CategoryChanged?.Invoke();
             Logger.Info($"OnCorePlaced() '{name}' — {category}");
         }
 
@@ -325,6 +329,7 @@ namespace Vulps.GardenCreator.Benches
             HeldIslandId = 0;
             _cores.SetVisible(ControlsAllowed);
             _zone.Hide();
+            CategoryChanged?.Invoke();
             Logger.Info($"OnTableCleared() '{name}'");
         }
 

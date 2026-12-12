@@ -883,7 +883,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Vulps.GardenCreator::Vulps.GardenCreator.Benches.AvatarClones
   _bench: {fileID: 2141677133128753492}
-  _reach: {fileID: 3738206196988267163}
+  _material: {fileID: 2100000, guid: 47d20ee552a64a15acbf4839ed3b22a7, type: 2}
+  _fadeTop: 0.1
+  _fadeBottom: -0.35
 --- !u!1 &256290386842385177
 GameObject:
   m_ObjectHideFlags: 0

@@ -22,6 +22,9 @@ namespace Vulps.GardenCreator.Benches
         /// <summary>How much smaller than the island the model is.</summary>
         public float ModelScale => _model.lossyScale.x;
 
+        /// <summary>Half the table top's width and depth, in the zone's space.</summary>
+        public Vector2 TableHalfSize => _tableHalfSize;
+
         /// <summary>Draws the category's box on the table at TableScale.</summary>
         public void Show(IslandCategory category)
         {
