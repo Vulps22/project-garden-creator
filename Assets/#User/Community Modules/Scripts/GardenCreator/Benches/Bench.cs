@@ -77,6 +77,7 @@ namespace Vulps.GardenCreator.Benches
             foreach (Renderer renderer in source.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(renderer.bounds);
             Vector3 side = _zone.Model.right * (bounds.size.x + 0.01f);
             BenchPiece copy = CreatePiece(source.Index, source.transform.position + side, source.transform.rotation, source.transform.localScale);
+            Logger.Info($"Clone() '{name}' — piece {source.Index} {(copy != null ? "cloned" : "not cloned")}");
             if (copy != null) Select(copy);
         }
 
@@ -93,6 +94,7 @@ namespace Vulps.GardenCreator.Benches
             _controlPanel.gameObject.SetActive(allowed);
             _cores.SetVisible(allowed && Category == null);
             foreach (BenchPiece piece in _pieces) piece.SetEditable(allowed);
+            Logger.Info($"SetControls() '{name}' — allowed {allowed}, {_pieces.Count} pieces");
         }
 
         /// <summary>This bench's place on the platform, as pieces name it.</summary>
@@ -131,15 +133,24 @@ namespace Vulps.GardenCreator.Benches
         /// <summary>Puts the handles on a piece for this player, taking control of it.</summary>
         public void Select(BenchPiece piece)
         {
-            if (!ControlsAllowed) return;
+            if (!ControlsAllowed)
+            {
+                Logger.Info($"Select() '{name}' — piece {piece.Index} ignored: controls off");
+                return;
+            }
             piece.TakeControl();
             _gizmo.Select(piece);
+            Logger.Log($"Select() '{name}' — piece {piece.Index} #{piece.NetworkId}");
         }
 
         /// <summary>A new piece at a pose at the model's scale, spawned for every player and owned by this one; null while the table has no core.</summary>
         public BenchPiece CreatePiece(short index, Vector3 position, Quaternion rotation, Vector3? size = null)
         {
-            if (Category == null) return null;
+            if (Category == null)
+            {
+                Logger.Warn($"CreatePiece() '{name}' — piece {index} not made: no core on the table");
+                return null;
+            }
             Vector3 scale = size ?? Vector3.one * SpawnScale(index);
             if (!SceneNetworking.IsConnected)
             {
@@ -147,11 +158,16 @@ namespace Vulps.GardenCreator.Benches
                 local.transform.localScale = scale;
                 BenchPiece offline = local.GetComponent<BenchPiece>();
                 offline.BuildLocal(this, index, ++_localOrder);
+                Logger.Info($"CreatePiece() '{name}' — piece {index} made offline, order {_localOrder}");
                 return offline;
             }
 
             NetworkRunner runner = SceneNetworking.NetworkRunnerRef;
-            if (!runner.IsRunning || !runner.LocalPlayer.IsRealPlayer) return null;
+            if (!runner.IsRunning || !runner.LocalPlayer.IsRealPlayer)
+            {
+                Logger.Warn($"CreatePiece() '{name}' — piece {index} not made: runner running {runner.IsRunning}, real player {runner.LocalPlayer.IsRealPlayer}");
+                return null;
+            }
             if (!SceneNetworking.Instance.NetworkPrefabs.TryGetValue(_piecePrefab, out NetworkPrefabId prefabId))
             {
                 Logger.Error($"CreatePiece() '{name}' — '{_piecePrefab.name}' is not registered on SceneNetworking");
@@ -174,10 +190,15 @@ namespace Vulps.GardenCreator.Benches
                 Logger.Error($"CreatePiece() '{name}' — Fusion threw spawning piece {index}: {e.Message}");
                 return null;
             }
-            if (spawned == null) return null;
+            if (spawned == null)
+            {
+                Logger.Warn($"CreatePiece() '{name}' — piece {index}: Fusion spawned nothing");
+                return null;
+            }
             spawned.GetComponent<NetworkTransform>().Teleport(position, rotation);
             BenchPiece piece = spawned.GetComponent<BenchPiece>();
             piece.EnsureBuilt();
+            Logger.Info($"CreatePiece() '{name}' — piece {index} spawned #{spawned.Id}, order {order}, sequence {sequence}");
             return piece;
         }
 
@@ -220,6 +241,7 @@ namespace Vulps.GardenCreator.Benches
             _pieces.Add(piece);
             piece.SetEditable(ControlsAllowed);
             if (piece.Index == PieceCatalog.SocketIndex) piece.MarkSocket(Instantiate(_socketMarker), Instantiate(_socketMarker));
+            Logger.Log($"Register() '{name}' — piece {piece.Index} #{piece.NetworkId}, {_pieces.Count} on the table");
         }
 
         /// <summary>A piece went into or out of the box: sockets outside it lose their number.</summary>
@@ -247,11 +269,14 @@ namespace Vulps.GardenCreator.Benches
             _pieces.Remove(piece);
             _gizmo.Forget(piece);
             if (_sockets.Remove(piece)) NumberSockets();
+            Logger.Log($"Unregister() '{name}' — piece {piece.Index} #{piece.NetworkId}, {_pieces.Count} on the table");
         }
 
         private void Broadcast(byte[] message)
         {
-            if (SceneNetworking.IsConnected && _network.Object != null && _network.Object.IsValid) _network.RPC_SendMessageToAll(message);
+            bool networked = SceneNetworking.IsConnected && _network.Object != null && _network.Object.IsValid;
+            Logger.Log($"Broadcast() '{name}' — {(BenchMessage)message[0]} {(networked ? "to all by RPC" : "handled here only (not networked)")}");
+            if (networked) _network.RPC_SendMessageToAll(message);
             else OnMessage(message);
         }
 
@@ -275,6 +300,7 @@ namespace Vulps.GardenCreator.Benches
 
         private void OnSpawned()
         {
+            Logger.Info($"OnSpawned() '{name}' — state authority {_network.HasStateAuthority}{(_network.HasStateAuthority ? "" : ", asking the controller for the table")}");
             if (_network.HasStateAuthority) return;
             _network.RPC_SendMessageToController(BenchPacket.StateRequested(_network.Runner.LocalPlayer.PlayerId));
         }
@@ -305,13 +331,21 @@ namespace Vulps.GardenCreator.Benches
                     break;
                 case BenchMessage.IslandHeld:
                     HeldIslandId = BenchPacket.ReadUlong(message);
+                    Logger.Info($"OnMessage() '{name}' — holds island #{HeldIslandId}");
+                    break;
+                default:
+                    Logger.Warn($"OnMessage() '{name}' — unknown message {message[0]}, {message.Length} bytes");
                     break;
             }
         }
 
         private void OnCorePlaced(IslandCategory category)
         {
-            if (Category != null) return;
+            if (Category != null)
+            {
+                Logger.Info($"OnCorePlaced() '{name}' — {category} ignored: the table already has {Category}");
+                return;
+            }
             Category = category;
             _cores.SetVisible(false);
             _zone.Show(category);
@@ -340,6 +374,7 @@ namespace Vulps.GardenCreator.Benches
             _shownPage = Mathf.Clamp(page, 0, pages - 1);
             _shelf.Show(category, _shownPage);
             _categories.Select(category, _shownPage, pages);
+            Logger.Log($"OnCategoryShown() '{name}' — shelf category {category} page {_shownPage + 1} of {pages}");
         }
 
         private void NumberSockets()
