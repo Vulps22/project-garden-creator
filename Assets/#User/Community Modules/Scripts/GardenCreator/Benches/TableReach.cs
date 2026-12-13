@@ -9,10 +9,21 @@ namespace Vulps.GardenCreator.Benches
     {
         [SerializeField] private Bench _bench;
 
+        private void Start() => Logger.Info($"Start() '{_bench.name}/{name}' — layer {gameObject.layer} ({LayerMask.LayerToName(gameObject.layer)}), bounds {GetComponent<BoxCollider>().bounds.center:F2} size {GetComponent<BoxCollider>().bounds.size:F2}");
+
+        private void OnTriggerEnter(Collider other)
+        {
+            ISomniumPlayerTrigger trigger = other.GetComponent<ISomniumPlayerTrigger>();
+            if (trigger == null || trigger.Player == null) return;
+            Logger.Info($"OnTriggerEnter() '{_bench.name}/{name}' — '{trigger.Player.Properties.NickName}' local {trigger.Player.Properties.IsLocal} by '{other.name}' layer {other.gameObject.layer} ({LayerMask.LayerToName(other.gameObject.layer)})");
+        }
+
         private void OnTriggerExit(Collider other)
         {
             ISomniumPlayerTrigger trigger = other.GetComponent<ISomniumPlayerTrigger>();
-            if (trigger == null || trigger.Player == null || !trigger.Player.Properties.IsLocal) return;
+            if (trigger == null || trigger.Player == null) return;
+            Logger.Info($"OnTriggerExit() '{_bench.name}/{name}' — '{trigger.Player.Properties.NickName}' local {trigger.Player.Properties.IsLocal} by '{other.name}' layer {other.gameObject.layer} ({LayerMask.LayerToName(other.gameObject.layer)})");
+            if (!trigger.Player.Properties.IsLocal) return;
             _bench.Deselect();
         }
 

@@ -44,6 +44,7 @@ namespace Vulps.GardenCreator.Benches
             transform.SetParent(_home, false);
             transform.SetLocalPositionAndRotation(_homePosition, _homeRotation);
             IXRSelectInteractable item = Dispense(transform.position, transform.rotation);
+            Logger.Info($"OnSelected() '{_bench.name}/{name}' — grabbed by '{hand.transform.name}', {(item != null ? "new one in the hand" : "nothing to give")}");
             if (item != null) manager.SelectEnter(hand, item);
         }
     }

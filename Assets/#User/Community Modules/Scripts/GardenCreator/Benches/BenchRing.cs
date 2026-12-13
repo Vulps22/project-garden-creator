@@ -46,6 +46,7 @@ namespace Vulps.GardenCreator.Benches
         {
             Current = this;
             Logger.BeginSession("GardenCreator");
+            Logger.Info($"Awake() '{name}' — {transform.childCount} benches, catalog '{(_catalog == null ? "none" : _catalog.name)}', hud {(_hud != null)}");
         }
     }
 }

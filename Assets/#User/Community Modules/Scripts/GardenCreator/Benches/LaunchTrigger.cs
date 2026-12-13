@@ -18,14 +18,22 @@ namespace Vulps.GardenCreator.Benches
             if (playerTrigger == null) return;
             ISomniumPlayer player = playerTrigger.Player;
             if (player == null || !player.Properties.IsLocal) return;
-            if (!_bench.TryGetLaunchPoint(out Vector3 point)) return;
+            if (!_bench.TryGetLaunchPoint(out Vector3 point))
+            {
+                Logger.Info($"OnTriggerEnter() '{_bench.name}' — not launched: {(_bench.Category == null ? "no core on the table" : "no piece in the box")}");
+                return;
+            }
 
             _launching = true;
             player.Features.Motion.DoTeleportToPoint(point, new Vector3(0f, _bench.transform.eulerAngles.y, 0f), OnLaunched);
             Logger.Info($"OnTriggerEnter() '{_bench.name}' — launched to {point}");
         }
 
-        private void OnLaunched() => _launching = false;
+        private void OnLaunched()
+        {
+            _launching = false;
+            Logger.Info($"OnLaunched() '{_bench.name}' — teleport done");
+        }
 
         private void OnValidate()
         {

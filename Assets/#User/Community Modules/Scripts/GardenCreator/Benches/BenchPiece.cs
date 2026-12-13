@@ -135,7 +135,9 @@ namespace Vulps.GardenCreator.Benches
         /// <summary>Takes this client's authority over it, so its moves are the ones everyone sees.</summary>
         public void TakeControl()
         {
-            if (!HasAuthority) _object.RequestStateAuthority();
+            if (HasAuthority) return;
+            Logger.Log($"TakeControl() '{_bench.name}' — piece {Index} #{NetworkId}: asking for authority from {_object.StateAuthority}");
+            _object.RequestStateAuthority();
         }
 
         /// <summary>Starts an edit by keys or handles.</summary>
@@ -173,6 +175,7 @@ namespace Vulps.GardenCreator.Benches
                 return;
             }
             _removing = true;
+            Logger.Log($"Remove() '{_bench.name}' — piece {Index} #{NetworkId}: {(_object.HasStateAuthority ? "despawning" : "asking for authority first")}");
             if (_object.HasStateAuthority) SceneNetworking.NetworkRunnerRef.Despawn(_object);
             else _object.RequestStateAuthority();
         }
@@ -312,6 +315,7 @@ namespace Vulps.GardenCreator.Benches
 
         private void OnStateAuthorityChanged(bool hasAuthority)
         {
+            Logger.Log($"OnStateAuthorityChanged() '{(_bench == null ? "unbuilt" : _bench.name)}' — piece {Index} #{NetworkId}: authority {hasAuthority}{(hasAuthority && _removing ? ", despawning" : "")}");
             if (hasAuthority && _removing) SceneNetworking.NetworkRunnerRef.Despawn(_object);
         }
 
