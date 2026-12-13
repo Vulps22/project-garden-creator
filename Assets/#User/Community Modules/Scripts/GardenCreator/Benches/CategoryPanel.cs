@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
-using Vulps.GardenCreator.Islands;
+using Vulps22.Test.GardenCreator.Islands;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>The panel beside the shelf: a button per catalog category, the shown one lit.</summary>
     public class CategoryPanel : MonoBehaviour

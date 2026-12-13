@@ -1,8 +1,8 @@
 {
   "name": "GardenCreator.Editor",
-  "rootNamespace": "Vulps.GardenCreator.EditorTools",
+  "rootNamespace": "Vulps22.Test.GardenCreator.EditorTools",
   "references": [
-    "Vulps.GardenCreator"
+    "Vulps22.Test.GardenCreator"
   ],
   "includePlatforms": [
     "Editor"

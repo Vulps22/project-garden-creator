@@ -5,9 +5,9 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Transformers;
-using Vulps.GardenCreator.Islands;
+using Vulps22.Test.GardenCreator.Islands;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>A piece's pose in its island's own space: metres from the island's centre, as the definition stores it.</summary>
     public struct PieceState

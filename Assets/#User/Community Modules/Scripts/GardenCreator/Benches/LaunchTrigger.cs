@@ -1,7 +1,7 @@
 using SomniumSpace.Bridge.Player;
 using UnityEngine;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>The platform's edge beyond a bench: the local player passing into it is teleported above the bench's island.</summary>
     [RequireComponent(typeof(BoxCollider))]

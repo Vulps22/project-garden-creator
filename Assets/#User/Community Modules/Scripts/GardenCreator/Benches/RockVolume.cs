@@ -2,9 +2,9 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Vulps.GardenCreator.Islands;
+using Vulps22.Test.GardenCreator.Islands;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>
     /// How much rock an island holds, in m³: the union of its pieces inside the box, each as its convex hull, counted on a

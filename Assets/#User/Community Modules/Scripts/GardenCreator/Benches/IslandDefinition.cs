@@ -3,9 +3,9 @@ using System.Globalization;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
-using Vulps.GardenCreator.Islands;
+using Vulps22.Test.GardenCreator.Islands;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>A bench's island as Grow a Garden's definition JSON: pieces by id with position, Euler rotation and scale, and sockets in their numbered order, all from the island's centre.</summary>
     public static class IslandDefinition

@@ -1,7 +1,7 @@
 using SomniumSpace.Bridge;
 using System;
 
-namespace Vulps.GardenCreator.Persistence
+namespace Vulps22.Test.GardenCreator.Persistence
 {
     /// <summary>Somnium's per-player local storage, copied from Grow a Garden: the only file that names SomniumBridge.LocalStorage. Nothing here throws; a failure is logged once and the caller carries on.</summary>
     public static class StorageBridge

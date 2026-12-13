@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>Tints a piece's renderers red while it crosses its island's box; one red copy per material, shared by every piece.</summary>
     public class OutsideTint

@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using SomniumSpace.Bridge;
 using SomniumSpace.Bridge.Player;
 using UnityEngine;
-using Vulps.GardenCreator.Islands;
+using Vulps22.Test.GardenCreator.Islands;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>Copies of the players at this bench, for everyone: a player within 1 m of the table also stands as a giant in the void around the island, legs fading out below the hips; a player on the island also stands as a miniature on the table.</summary>
     public class AvatarClones : MonoBehaviour

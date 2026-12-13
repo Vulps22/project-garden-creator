@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>The bench's island at full size, out in the sky, copying the model on the table.</summary>
     public class FullSizeIsland : MonoBehaviour

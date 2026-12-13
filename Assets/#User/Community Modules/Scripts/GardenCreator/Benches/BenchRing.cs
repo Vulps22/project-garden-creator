@@ -1,7 +1,7 @@
 using UnityEngine;
-using Vulps.GardenCreator.Islands;
+using Vulps22.Test.GardenCreator.Islands;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>The round platform's centre, and where each bench's full-size island stands around it.</summary>
     public class BenchRing : MonoBehaviour

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>
     /// Lets player bodies pass through something that stays solid for hands and clicks: each collider excludes the layer

@@ -4,7 +4,7 @@ using System.Text;
 using SomniumSpace.Bridge.Player;
 using UnityEngine;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>A trigger box that tracks which players are inside it, counting each player once however many colliders they have.</summary>
     public class PlayerZone : MonoBehaviour

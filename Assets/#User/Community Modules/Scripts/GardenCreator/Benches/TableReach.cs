@@ -1,7 +1,7 @@
 using SomniumSpace.Bridge.Player;
 using UnityEngine;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>The space within about 2 m of the table: the local player's head leaving it takes their selection away.</summary>
     [RequireComponent(typeof(BoxCollider))]

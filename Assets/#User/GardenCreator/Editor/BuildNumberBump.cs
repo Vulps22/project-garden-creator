@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
 
-namespace Vulps.GardenCreator.EditorTools
+namespace Vulps22.Test.GardenCreator.EditorTools
 {
     /// <summary>
     /// When Somnium's uploader logs that an upload finished: tags HEAD with the uploaded number (main/build-n or

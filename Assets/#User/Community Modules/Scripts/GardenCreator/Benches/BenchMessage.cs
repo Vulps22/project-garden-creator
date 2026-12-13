@@ -1,6 +1,6 @@
-using Vulps.GardenCreator.Islands;
+using Vulps22.Test.GardenCreator.Islands;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>A bench's network messages, by their first byte. Values are appended, never reused.</summary>
     public enum BenchMessage : byte

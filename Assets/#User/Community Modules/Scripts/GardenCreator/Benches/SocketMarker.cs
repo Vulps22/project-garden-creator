@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>What marks a buy point socket: its number above it and an arrow out of its front (+Z), the side Grow a Garden's buy point sign faces.</summary>
     public class SocketMarker : MonoBehaviour

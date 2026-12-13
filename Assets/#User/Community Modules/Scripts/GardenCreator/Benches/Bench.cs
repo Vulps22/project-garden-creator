@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using Fusion;
 using SomniumSpace.Network.Bridge;
 using UnityEngine;
-using Vulps.GardenCreator.Islands;
+using Vulps22.Test.GardenCreator.Islands;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>One building place on the platform's edge, facing outwards: its island's category and pieces, shared with every player.</summary>
     public class Bench : MonoBehaviour

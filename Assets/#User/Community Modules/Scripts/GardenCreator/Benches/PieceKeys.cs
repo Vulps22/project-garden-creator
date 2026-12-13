@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>
     /// The arrow keys on the selected piece: Left/Right X, Up/Down Y, Shift+Up/Down Z, in the panel's mode. A tap is one

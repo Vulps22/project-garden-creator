@@ -3,7 +3,7 @@ using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>Something on a bench's shelf: grabbing it puts a new one in the hand, clicking it puts one on the table; it stays on the shelf.</summary>
     public abstract class ShelfItem : MonoBehaviour

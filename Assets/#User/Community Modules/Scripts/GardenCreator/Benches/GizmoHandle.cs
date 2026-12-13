@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>One axis of the handles: held with the VR ray and steered by the hand. The desktop uses the arrow keys (PieceKeys).</summary>
     [RequireComponent(typeof(XRSimpleInteractable))]

@@ -1,9 +1,9 @@
 using SomniumSpace.Bridge;
 using SomniumSpace.Bridge.Player;
 using UnityEngine;
-using Vulps.GardenCreator.Islands;
+using Vulps22.Test.GardenCreator.Islands;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>What the toolbox's mode does: hands only (Freeform), move along the island's axes, turn about them, scale along the piece's own, or move a socket and snap it onto the rock below (Magnetise).</summary>
     public enum GizmoMode

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using Vulps.GardenCreator.Persistence;
+using Vulps22.Test.GardenCreator.Persistence;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>View My Islands: a board above the control panel, shown only to the player who opened it, listing their newest islands, draft or published, with Load and Delete.</summary>
     public class MyIslandsBoard : MonoBehaviour

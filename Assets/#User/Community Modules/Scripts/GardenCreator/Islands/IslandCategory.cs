@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Vulps.GardenCreator.Islands
+namespace Vulps22.Test.GardenCreator.Islands
 {
     /// <summary>An island's category, as Grow a Garden's island table stores it. Values are appended, never reused.</summary>
     public enum IslandCategory

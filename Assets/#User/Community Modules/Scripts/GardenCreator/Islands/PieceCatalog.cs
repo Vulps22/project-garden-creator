@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-namespace Vulps.GardenCreator.Islands
+namespace Vulps22.Test.GardenCreator.Islands
 {
     /// <summary>A shelf category: its name and its pieces by wire index.</summary>
     public struct PieceGroup

@@ -7,7 +7,7 @@ using System.Security.Authentication;
 using UnityEngine;
 using WebSocketSharp;
 
-namespace Vulps.GardenCreator.Persistence
+namespace Vulps22.Test.GardenCreator.Persistence
 {
     /// <summary>
     /// The connection to Grow a Garden's SpacetimeDB database, over its JSON WebSocket protocol (v1.json.spacetimedb),

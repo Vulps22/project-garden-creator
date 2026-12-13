@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>A second draw of one player's avatar: new renderers on the avatar's own mesh and bones, so Somnium's pose drives it, moved and scaled by the AvatarCopy shader's placement matrix. Nothing runs per frame.</summary>
     public sealed class AvatarCopy

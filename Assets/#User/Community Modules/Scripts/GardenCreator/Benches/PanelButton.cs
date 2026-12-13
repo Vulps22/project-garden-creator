@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>A wooden button on a bench panel: touched or pointed at in VR, clicked on the desktop.</summary>
     [RequireComponent(typeof(XRSimpleInteractable))]

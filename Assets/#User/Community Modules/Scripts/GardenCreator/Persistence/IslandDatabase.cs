@@ -6,7 +6,7 @@ using Newtonsoft.Json.Linq;
 using SomniumSpace.Bridge;
 using SomniumSpace.Bridge.Player;
 
-namespace Vulps.GardenCreator.Persistence
+namespace Vulps22.Test.GardenCreator.Persistence
 {
     /// <summary>An uploaded island, as View My Islands lists it.</summary>
     public readonly struct IslandRow

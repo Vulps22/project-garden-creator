@@ -3,9 +3,9 @@ using SomniumSpace.Bridge.Player;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using Vulps.GardenCreator.Persistence;
+using Vulps22.Test.GardenCreator.Persistence;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>
     /// What a player banned from creating sees: every bench's controls off, and a note at the bottom of their view that

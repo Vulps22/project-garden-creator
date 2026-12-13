@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 using Fusion;
 using UnityEngine;
 
-namespace Vulps.GardenCreator
+namespace Vulps22.Test.GardenCreator
 {
     /// <summary>The world's one way to write to the client log: every line carries the name given to BeginSession, one line per thing that happened once.</summary>
     public static class Logger

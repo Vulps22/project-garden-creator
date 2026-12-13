@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>A category's button on the panel: grabbed in VR or clicked on the desktop, lit while its category is shown.</summary>
     [RequireComponent(typeof(XRSimpleInteractable))]

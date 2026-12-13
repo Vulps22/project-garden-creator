@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>A click-only box around a grabbable model: clicked on the desktop or selected with the VR ray, apart from the grab's own colliders.</summary>
     [RequireComponent(typeof(XRSimpleInteractable))]

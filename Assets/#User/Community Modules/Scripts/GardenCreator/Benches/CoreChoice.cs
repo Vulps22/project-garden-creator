@@ -2,9 +2,9 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
-using Vulps.GardenCreator.Islands;
+using Vulps22.Test.GardenCreator.Islands;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>The three island cores standing on an empty table, each labelled with its name and size: grabbed or clicked, it starts the island in its category and they all go until the table is cleared.</summary>
     public class CoreChoice : MonoBehaviour

@@ -680,7 +680,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 68a20380348d804b1adbbd091222577e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Vulps.GardenCreator::Vulps.GardenCreator.Benches.SocketMarker
+  m_EditorClassIdentifier: Vulps22.Test.GardenCreator::Vulps22.Test.GardenCreator.Benches.SocketMarker
   _numbers:
   - {fileID: 5214031705201414920}
   - {fileID: 5890586992283960225}

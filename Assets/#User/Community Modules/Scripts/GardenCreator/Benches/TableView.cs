@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>An invisible box around the table: whether this player's camera can see the table, from Unity's own visibility events.</summary>
     [RequireComponent(typeof(Renderer))]

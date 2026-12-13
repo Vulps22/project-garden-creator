@@ -1,10 +1,10 @@
 using System;
 using TMPro;
 using UnityEngine;
-using Vulps.GardenCreator.Islands;
-using Vulps.GardenCreator.Persistence;
+using Vulps22.Test.GardenCreator.Islands;
+using Vulps22.Test.GardenCreator.Persistence;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>
     /// The bench's control panel: Publish, Save, View My Islands and Clear Table, and a status line. A destructive step

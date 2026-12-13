@@ -1,7 +1,7 @@
 using UnityEngine;
-using Vulps.GardenCreator.Islands;
+using Vulps22.Test.GardenCreator.Islands;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>The table's top: the scale model of the bench's island, its box drawn as a frame, and the pieces built in it.</summary>
     public class BuildZone : MonoBehaviour

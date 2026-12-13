@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-namespace Vulps.GardenCreator.Benches
+namespace Vulps22.Test.GardenCreator.Benches
 {
     /// <summary>A piece, or the buy point socket, on the shelf: gives a new one at the model's scale while the table has a core.</summary>
     public class PieceShelfItem : ShelfItem
