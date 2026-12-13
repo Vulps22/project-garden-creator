@@ -16,7 +16,9 @@ shared over the network; built, untested in-world. The plan is in [plan.md](plan
 3. [plan.md](plan.md): what this world is for, the contract with Grow a Garden, the build order, the open questions.
 4. [pieces.md](pieces.md): the island pieces, shared with Grow a Garden, and the rules that keep them shared.
 5. [todolist.md](todolist.md): what is left, one line each.
-6. `AGENTS.md` (the project root): the Somnium platform guide (SDK, Bridge, networking, upload). Its section 12 is
+6. [multitasking.md](multitasking.md): feature worktrees, `playtest`, the build number; what differs from
+   project-garden's pipeline.
+7. `AGENTS.md` (the project root): the Somnium platform guide (SDK, Bridge, networking, upload). Its section 12 is
    this world in short.
 
 ## The people and the projects
