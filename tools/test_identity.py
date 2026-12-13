@@ -8,7 +8,7 @@ Applies playtest's test identity to a worktree (docs/multitasking.md → playtes
 - The world uploads as "Gorw A Garden  Island Creator (Test)" to TEST_WORLD_ID, and SpaceTimeDbClient points at
   TEST_STDB_HOST / TEST_STDB_DATABASE (project-garden-test, shared with project-garden's playtest), all from
   tools/playtest.env. An unset value is skipped with a warning; the live database is refused.
-Refuses while Unity has the project open: the scene must not change on disk under a running editor.
+Runs with Unity open too: the editor reimports what changed (Vulps, 2026-12-12).
 
 With --resolve, it instead settles the conflicts of a merge in progress whose two sides differ only by the name
 (an incoming `using` right above a renamed `namespace` line): such a block takes the incoming side, renamed.
@@ -158,7 +158,7 @@ def main():
         resolve(root)
         return
     if editor_holds(root):
-        raise SystemExit(f"Unity has {root} open; close it first")
+        print(f"Unity has {root} open; it reimports the changed files")
     env = load_env(Path(__file__).resolve().parent / "playtest.env")
 
     changed = rename_names(root)
