@@ -40,8 +40,14 @@ Assets/#User/Community Modules/Scripts/*
 /Packages/com.somnilux.sdk/
 !/ProjectSettings/
 !/.gitignore
+!/.gitattributes
 !/README.md
 !/AGENTS.md
 !/CLAUDE.md
 !/docs/
 !/docs/**
+
+# Repo tooling: worktrees, compile check, playtest (docs/multitasking.md)
+!/tools/
+!/tools/**
+/tools/__pycache__/

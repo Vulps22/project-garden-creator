@@ -7,9 +7,6 @@ namespace Vulps.GardenCreator
     /// <summary>The world's one way to write to the client log: every line carries the name given to BeginSession, one line per thing that happened once.</summary>
     public static class Logger
     {
-        /// <summary>Raised by one after every upload by BuildNumberBump (Editor), so the log says which build is running.</summary>
-        public const int BUILD = 12;
-
         private static string _name = "GardenCreator";
         private static bool _sessionAnnounced;
 
@@ -21,7 +18,7 @@ namespace Vulps.GardenCreator
             SceneNetworking.OnLocalPlayerJoined += AnnounceRoom;
             if (_sessionAnnounced) return;
             _sessionAnnounced = true;
-            Write("INFO ", $"Logging Session Started {System.DateTime.Now:yyyy-MM-dd HH:mm:ss} build {BUILD}");
+            Write("INFO ", $"Logging Session Started {System.DateTime.Now:yyyy-MM-dd HH:mm:ss} build {BuildNumber.Value} ({typeof(Logger).Namespace})");
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -41,10 +38,10 @@ namespace Vulps.GardenCreator
             SessionInfo session = SceneNetworking.NetworkRunnerRef == null ? null : SceneNetworking.NetworkRunnerRef.SessionInfo;
             if (session == null || !session.IsValid)
             {
-                Write("INFO ", $"Logging Session room unknown (no valid SessionInfo) build {BUILD}");
+                Write("INFO ", $"Logging Session room unknown (no valid SessionInfo) build {BuildNumber.Value}");
                 return;
             }
-            Write("INFO ", $"Logging Session room '{session.Name}' region {session.Region} visible {session.IsVisible} open {session.IsOpen} players {session.PlayerCount}/{session.MaxPlayers} build {BUILD}");
+            Write("INFO ", $"Logging Session room '{session.Name}' region {session.Region} visible {session.IsVisible} open {session.IsOpen} players {session.PlayerCount}/{session.MaxPlayers} build {BuildNumber.Value}");
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
