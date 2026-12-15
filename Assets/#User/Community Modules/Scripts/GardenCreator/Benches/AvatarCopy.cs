@@ -34,6 +34,8 @@ namespace Vulps.GardenCreator.Benches
         private readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
         private Animator _animator;
         private Transform _hips;
+        private Transform _hand;
+        private GameObject _root;
         private Matrix4x4 _placement;
         private string _name;
         private int _skippedNoMesh;
@@ -41,6 +43,15 @@ namespace Vulps.GardenCreator.Benches
         private int _materialsMade;
 
         private AvatarCopy() { }
+
+        /// <summary>The avatar this copies, as found in the scene.</summary>
+        public GameObject Root => _root;
+
+        /// <summary>The source avatar's hips, or null for a non-human avatar.</summary>
+        public Transform Hips => _hips;
+
+        /// <summary>The source avatar's right hand, or null for a non-human avatar.</summary>
+        public Transform Hand => _hand;
 
         /// <summary>Copies a player's avatar as it is now, placed by a world-to-world matrix; with fade, the legs fade out below the hips. Null while the avatar is not in the scene.</summary>
         public static AvatarCopy Make(ISomniumPlayer player, Material template, Matrix4x4 placement, bool fade, float fadeTop, float fadeBottom)
@@ -62,6 +73,8 @@ namespace Vulps.GardenCreator.Benches
                 Vector3 hipUp = hips != null && spine != null ? hips.InverseTransformDirection(spine.position - hips.position).normalized : Vector3.zero;
                 bool fades = fade && hipUp != Vector3.zero;
                 copy._hips = hips;
+                copy._hand = human ? animator.GetBoneTransform(HumanBodyBones.RightHand) : null;
+                copy._root = avatar;
                 stage = "sources";
                 List<Renderer> sources = Sources(avatar, out int disabled, out int lowerLod);
                 int skinnedSources = 0;
@@ -358,6 +371,33 @@ namespace Vulps.GardenCreator.Benches
             if (animators == 0) found.Append(" none");
             found.Append($"; rig {Rig(player)}");
             return found.ToString();
+        }
+
+        /// <summary>Every component under a root except Transforms and the bench copies: type, object, and whether it runs; Animators and renderers say more.</summary>
+        public static string Components(GameObject root)
+        {
+            if (root == null) return "no root";
+            StringBuilder line = new StringBuilder($"'{root.name}' active {root.activeInHierarchy} at {root.transform.position:F1}:");
+            int listed = 0;
+            int total = 0;
+            foreach (Component component in root.GetComponentsInChildren<Component>(true))
+            {
+                if (component == null || component is Transform || component.gameObject.name.EndsWith(CopySuffix)) continue;
+                total++;
+                if (listed >= 80) continue;
+                listed++;
+                string state = component switch
+                {
+                    Animator a => $"enabled {a.enabled} culling {a.cullingMode} speed {a.speed:F2} update {a.updateMode} human {a.isHuman}",
+                    Renderer r => $"enabled {r.enabled} visible {r.isVisible} forceOff {r.forceRenderingOff} layer {r.gameObject.layer}",
+                    Behaviour b => $"enabled {b.enabled}",
+                    Collider c => $"enabled {c.enabled}",
+                    _ => ""
+                };
+                line.Append($" | {component.GetType().Name} on '{component.gameObject.name}' active {component.gameObject.activeInHierarchy} {state}");
+            }
+            if (total > listed) line.Append($" | ... {total - listed} more");
+            return line.ToString();
         }
 
         private static string Path(Transform t)

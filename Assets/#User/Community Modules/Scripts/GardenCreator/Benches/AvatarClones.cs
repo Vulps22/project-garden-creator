@@ -17,8 +17,31 @@ namespace Vulps.GardenCreator.Benches
         private const float ProbeEvery = 2f;
         private const float ReportAfter = 3f;
         private const string ShaderName = "Vulps/GardenCreator/AvatarCopy";
+        private const float WatchEvery = 5f;
+        private const float FarDistance = 100f;
 
         private static readonly HashSet<string> RigsLogged = new HashSet<string>();
+        private static readonly HashSet<string> BandsDumped = new HashSet<string>();
+
+        /// <summary>One copy under watch: how often its source avatar and the player's head really move, near the viewer and far.</summary>
+        private sealed class Watch
+        {
+            public ISomniumPlayer Player;
+            public AvatarCopy Copy;
+            public Dictionary<ISomniumPlayer, AvatarCopy> Copies;
+            public string Kind;
+            public Vector3 Hips;
+            public Vector3 Hand;
+            public Vector3 Head;
+            public int Frames;
+            public int HipsMoves;
+            public int HandMoves;
+            public int HeadMoves;
+            public float Since;
+            public int Band = -1;
+        }
+
+        private readonly List<Watch> _watches = new List<Watch>();
 
         [SerializeField] private Bench _bench;
         [Tooltip("The AvatarCopy shader's material; every avatar material is copied from it.")]
@@ -171,6 +194,7 @@ namespace Vulps.GardenCreator.Benches
                 return;
             }
             copies[player] = copy;
+            _watches.Add(new Watch { Player = player, Copy = copy, Copies = copies, Kind = kind, Since = Time.unscaledTime });
             Logger.Info($"Set() '{_bench.name}' — {kind} of '{player.Properties.NickName}' made");
             StartCoroutine(Report(copies, player, copy, kind));
         }
@@ -180,6 +204,64 @@ namespace Vulps.GardenCreator.Benches
             yield return new WaitForSeconds(ReportAfter);
             if (!copies.TryGetValue(player, out AvatarCopy now) || now != copy) yield break;
             Logger.Info($"Report() '{_bench.name}' — {kind} of '{player.Properties.NickName}' after {ReportAfter} s: {copy.Describe()}");
+        }
+
+        private void Update()
+        {
+            if (_watches.Count == 0) return;
+            Vector3 viewer = Viewer();
+            for (int i = _watches.Count - 1; i >= 0; i--)
+            {
+                Watch watch = _watches[i];
+                if (!watch.Copies.TryGetValue(watch.Player, out AvatarCopy now) || now != watch.Copy)
+                {
+                    _watches.RemoveAt(i);
+                    continue;
+                }
+                Sample(watch, viewer);
+            }
+        }
+
+        /// <summary>Counts the frames in which the source hips, the source right hand and Somnium's head anchor moved; every WatchEvery seconds logs the counts with the viewer's distance, and dumps the avatar's and the rig's components the first time a player is seen in each band, near or far.</summary>
+        private void Sample(Watch watch, Vector3 viewer)
+        {
+            Transform hips = watch.Copy.Hips;
+            Transform hand = watch.Copy.Hand;
+            Transform head = watch.Player.References?.Body?.Head;
+            watch.Frames++;
+            if (hips != null && Moved(ref watch.Hips, hips.position)) watch.HipsMoves++;
+            if (hand != null && Moved(ref watch.Hand, hand.position)) watch.HandMoves++;
+            if (head != null && Moved(ref watch.Head, head.position)) watch.HeadMoves++;
+            float elapsed = Time.unscaledTime - watch.Since;
+            if (elapsed < WatchEvery) return;
+            string nick = watch.Player.Properties.NickName;
+            float distance = hips != null ? Vector3.Distance(viewer, hips.position) : head != null ? Vector3.Distance(viewer, head.position) : -1f;
+            int band = distance > FarDistance ? 1 : 0;
+            Logger.Info($"Watch() '{_bench.name}' — {watch.Kind} of '{nick}', viewer {distance:F0} m from the source ({(band == 1 ? "far" : "near")}), over {elapsed:F1} s and {watch.Frames} frames moved: hips {watch.HipsMoves}, hand {watch.HandMoves}, head anchor {watch.HeadMoves} ({watch.HeadMoves / elapsed:F1}/s); {watch.Copy.Describe()}");
+            if (band != watch.Band && BandsDumped.Add($"{nick}|{band}"))
+            {
+                Transform rig = watch.Player.References?.Body?.Root;
+                Logger.Info($"Watch() '{_bench.name}' — '{nick}' {(band == 1 ? "far" : "near")} ({distance:F0} m), avatar components: {AvatarCopy.Components(watch.Copy.Root)}");
+                Logger.Info($"Watch() '{_bench.name}' — '{nick}' {(band == 1 ? "far" : "near")} ({distance:F0} m), rig components: {AvatarCopy.Components(rig == null ? null : rig.root.gameObject)}");
+            }
+            watch.Band = band;
+            watch.Frames = watch.HipsMoves = watch.HandMoves = watch.HeadMoves = 0;
+            watch.Since = Time.unscaledTime;
+        }
+
+        private static bool Moved(ref Vector3 last, Vector3 now)
+        {
+            bool moved = (now - last).sqrMagnitude > 1e-8f;
+            last = now;
+            return moved;
+        }
+
+        private Vector3 Viewer()
+        {
+            Camera camera = Camera.main;
+            if (camera != null) return camera.transform.position;
+            Transform head = _players?.LocalPlayer?.References?.Body?.Head;
+            return head != null ? head.position : Vector3.zero;
         }
 
         private IEnumerator Probe()
